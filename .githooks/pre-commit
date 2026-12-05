@@ -1,0 +1,8 @@
+#!/bin/sh
+# Pre-commit: leak-free code or no commit (C-07).
+set -e
+echo "[pre-commit] LEAK001 leakage smoke test ..."
+python3 scripts/leakage_smoke_test.py
+echo "[pre-commit] notebooks valid JSON ..."
+python3 -c "import json,glob; [json.load(open(f)) for f in glob.glob('notebooks/*.ipynb')]; print('notebooks OK')"
+echo "[pre-commit] OK"
