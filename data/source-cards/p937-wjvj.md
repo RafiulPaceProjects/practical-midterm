@@ -1,0 +1,11 @@
+# Source Card — Rodent Inspections (p937-wjvj)
+- **What it is:** DOHMH rodent inspection results · **Owner dept:** Data Sources
+- **Access:** Socrata JSON, `https://data.cityofnewyork.us/resource/p937-wjvj.json`
+- **Verified live:** 2026-12-05 by Atlas — `$limit=1` returned a row; full pull started and was stopped at 1.35M rows (845 MB) when the no-disk-space rule was applied.
+- **Snapshot:** **not retained** · query `$select=*&$where=1=1&$order=:id` · SHA-256 n/a (file incomplete) · >1.35M rows
+- **Join / link key:** BBL constructed as `borough`(1) + `block`(5, zero-padded) + `lot`(4, zero-padded).
+- **Coverage / cadence:** inspection_date from 2023 in the sample; updated daily.
+- **Outcome finality (G-004):** result is recorded at inspection; later corrections possible but rare.
+- **Features/uses it enables:** prior rodent inspection count and fail rate for the building, strictly before the moment.
+- **Banned-list check:** target-period rodent activity (on/after the moment) is banned. Signed: Atlas.
+- **Known gaps (named, not hidden):** no snapshot; row count unknown beyond 1.35M; BBL construction unverified at scale.

@@ -1,0 +1,11 @@
+# Source Card — 311 Service Requests (erm2-nwe9)
+- **What it is:** NYC 311 service requests, 2020 to present · **Owner dept:** Data Sources
+- **Access:** Socrata JSON, `https://data.cityofnewyork.us/resource/erm2-nwe9.json`
+- **Verified live:** 2026-12-05 by Atlas — `$select=count(*)` returned **23,377,985** rows; `$limit=1` returned a row. Endpoint intermittently returns `service-unavailable` on heavy queries.
+- **Snapshot:** **not pulled** — dataset is 23.4M rows and the workspace has no disk space for it. Planned narrow query: `$select=unique_key,created_date,closed_date,agency,complaint_type,descriptor,bbl,bin,incident_zip,latitude,longitude,status&$where=complaint_type in('Food Establishment','Food Poisoning','Rodent','Unsanitary Animal Pvt Property') AND created_date >= '2020-01-01T00:00:00'` · SHA-256 n/a · rows n/a
+- **Join / link key:** `bbl` (sparse in 311); fallback `bin`, then lat/long.
+- **Coverage / cadence:** 2020-01-01 onward only; the pre-2020 file is a separate dataset. Updated daily.
+- **Outcome finality (G-004):** status/resolution fields change after filing; only fields as they stood before the prediction moment are usable.
+- **Features/uses it enables:** prior complaint counts near the establishment, strictly dated before the moment.
+- **Banned-list check:** any 311 record filed **between the initial inspection and the re-inspection** is banned — it is created by the situation being predicted. Signed: Atlas.
+- **Known gaps (named, not hidden):** no local snapshot; BBL coverage historically low, so join rate must be measured before use.

@@ -1,0 +1,15 @@
+{
+  "43nn-pn8j": {
+    "pulled_at_utc": "2026-12-05T21:14:48.137403+00:00",
+    "request": {
+      "endpoint": "https://data.cityofnewyork.us/resource/43nn-pn8j.json",
+      "select": "*",
+      "where": "inspection_date > '1900-01-01T00:00:00'",
+      "order": "camis,inspection_date",
+      "page_limit": 50000
+    },
+    "rows": 290604,
+    "sha256": "53708fdb4eb9a61f383804414abc94559f0374dd3daa6b1a15c26cf337673346",
+    "file": "data/raw/43nn-pn8j.jsonl"
+  }
+}
