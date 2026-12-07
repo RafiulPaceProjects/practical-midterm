@@ -1,5 +1,5 @@
 \documentclass[10pt,letterpaper]{article}
-\usepackage[top=0.6in,bottom=0.6in,left=0.65in,right=0.65in]{geometry}
+\usepackage[top=0.55in,bottom=0.55in,left=0.6in,right=0.6in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{booktabs}
@@ -8,16 +8,17 @@
 \usepackage[final]{microtype}
 \usepackage{titlesec}
 \titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{0.9ex plus .2ex minus .1ex}{0.3ex}
-\usepackage{caption}\usepackage{placeins}
+\titlespacing*{\section}{0pt}{0.8ex plus .2ex minus .1ex}{0.25ex}
+\usepackage{caption}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Ranking NYC Restaurant Re-inspection Outcomes from Four Initial-Record Attributes},pdfauthor={Rafiul Haider, Shadman Rahman}}
-\captionsetup{font=small,labelfont=bf,skip=3pt}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
 \setlength{\parindent}{0.9em}
 \setlength{\parskip}{0pt}
 \setlength{\textfloatsep}{4pt plus 1pt minus 1pt}
 \setlength{\abovecaptionskip}{2pt}\setlength{\belowcaptionskip}{0pt}
 \setlength{\intextsep}{3pt}
+\linespread{0.95}\selectfont
 \raggedbottom
 \frenchspacing
 \tolerance=400
@@ -25,78 +26,69 @@
 \hyphenpenalty=0
 \exhyphenpenalty=0
 
-\title{\large\bfseries Ranking NYC Restaurant Re-inspection Outcomes\\ from Four Initial-Record Attributes:\\ A Reproduced Baseline and Two Advanced Models}
-\author{\small Rafiul Haider \quad Shadman Rahman \quad Pace University \\ \small Advisor: Dr.\ Krishna Bathula \quad CS667 Final Project Report \quad December 2026}
-\date{}
-
 \begin{document}
 \begingroup\centering
 {\large\bfseries Ranking NYC Restaurant Re-inspection Outcomes from Four Initial-Record Attributes:\\ A Reproduced Baseline and Two Advanced Models\par}\vspace{3pt}
-{\small Rafiul Haider \quad Shadman Rahman \quad Pace University \quad Advisor: Dr.\ Krishna Bathula \quad CS667 Final Project Report \quad December 2026\par}\endgroup\vspace{-2pt}
+{\small Rafiul Haider \quad Shadman Rahman \quad Pace University \quad Advisor: Dr.\ Krishna Bathula \quad CS667 Final Report \quad December 2026\par}\endgroup\vspace{-2pt}
 
-\begin{center}\textbf{\normalsize Abstract}\end{center}\vspace{-6pt}\begingroup\normalsize\leftskip=1.5em\rightskip=1.5em\noindent
-New York City must decide which restaurant re-inspections to complete first. We compare a reproduced logistic baseline with gradient boosting and a multilayer perceptron on four initial-record attributes, using a chronological split. The 2025+ test rows were scored more than once during development; the reported numbers come from one fixed final run. On 8,269 retrospective test visits the baseline ranks B/C visits (grades below A) slightly above chance (ROC-AUC 0.5677) and raises the top-500 share from 33.0\% to 34.8\% in point estimate (1.05$\times$; no interval, so no clear lift is claimed); neither advanced model beats it on ROC-AUC or average precision. The gain is small, so the study reports a negative result for the two advanced models.
+\begin{center}\textbf{\small Abstract}\end{center}\vspace{-6pt}\begingroup\small\leftskip=1.5em\rightskip=1.5em\noindent
+We compare a reproduced logistic baseline with gradient boosting and a multilayer perceptron (MLP) for ranking NYC restaurant re-inspections by their chance of a B or C grade, using four initial-record attributes and a chronological split. The 2025+ test rows are a retrospective window scored at least 22 times in development; the numbers come from one fixed run. On 8,269 test visits the baseline ranks slightly above chance (ROC-AUC 0.5677) and raises the top-500 share from 33.0\% to 34.8\% (1.05$\times$; the post-hoc bootstrap interval includes the base rate). Neither advanced model beats it on ROC-AUC or average precision, and post-hoc paired intervals confirm it: a negative result.
 \par\endgroup\vspace{-2pt}
 
-\section{Introduction and the midterm baseline}
-We study NYC re-inspections paired with an initial inspection scoring at least 14 points, asking which visits are most likely to receive a B or C grade.
-
-The midterm logistic regression used eleven inputs and reached ROC-AUC 0.582 and average precision (AP) 0.378 at a validation-selected threshold of 0.07, with 100\% recall and 31.8\% precision against a 0.318 base rate. Its ranking was above chance but weak for triage: six inputs describe the re-inspection visit and are unavailable when the list is drawn, while the F2 threshold flags almost every visit. A reproduction of the midterm pipeline on the current snapshot reached ROC-AUC 0.5789 and AP 0.3723 on a distinct 9,015-visit cohort (base rate 0.3130). These threshold-independent metrics are not directly comparable with either the original midterm test or the final test cohort. We dropped the six visit-tied inputs and inspection-type field, kept four initial-record attributes, and compare gradient boosting and a multilayer perceptron with logistic regression on identical partitions, including precision among the top 500 visits.
+\section{Introduction, midterm baseline, and what changed}
+An initial NYC cycle inspection scoring 14 or more points requires a graded re-inspection; we ask which re-inspections are most likely to get a B or C. \textbf{Midterm baseline and its limitation.} The midterm baseline, a logistic regression on eleven inputs, reached ROC-AUC 0.582 and average precision (AP) 0.378 on 8,603 test rows at a validation-selected threshold of 0.07, with 100\% recall and 31.8\% precision against a 0.318 base rate. The ranking was too weak for triage: six inputs describe the re-inspection visit itself and are unknown when the list is drawn, and its F2 threshold marks almost every visit. \textbf{Reproduction.} The original midterm code run on the current snapshot (saved outputs in notebook 00) gives ROC-AUC 0.5789 and AP 0.3723 at threshold 0.08 on its own 9,015-visit cohort (base rate 0.3130), a separate cohort not comparable to Table~\ref{tab:results}. \textbf{Why advanced models.} We dropped the six visit-tied inputs and the inspection-type field, kept four initial-record attributes, and asked whether gradient boosting or an MLP, which can model interactions such as cuisine by borough, ranks B/C re-inspections better than logistic regression on identical partitions.
 
 \begin{table}[h]
 \centering
 \footnotesize\setlength{\tabcolsep}{3pt}
-\caption{What changed from the midterm to the final study. The midterm figures come from its own cohort and are not comparable to Table~\ref{tab:results}.}
+\caption{What changed since the midterm. The midterm and reproduction figures come from their own cohorts and are not comparable to Table~\ref{tab:results}.}
 \label{tab:change}
-\begin{tabular}{@{}p{0.13\textwidth}p{0.37\textwidth}p{0.45\textwidth}@{}}
+\begin{tabular}{@{}p{0.13\textwidth}p{0.36\textwidth}p{0.47\textwidth}@{}}
 \toprule
  & midterm & final \\
 \midrule
 inputs & eleven, six tied to the re-inspection visit & four from the paired initial record \\
-splits & 2,589 train, 4,928 validation, 8,603 test & 789 train, 3,794 validation, 8,269 test (chronological) \\
+cohort & midterm cohort: 2,589 train, 4,928 validation, 8,603 test & paired initial scored $\ge$14: 789 train, 3,794 validation, 8,269 test \\
 models & logistic regression only & logistic baseline, gradient boosting, MLP \\
-reported metrics & ROC-AUC, AP, F2 threshold & ROC-AUC and AP with intervals, precision at 500 visits \\
+evaluation & F2 threshold; ROC-AUC, AP & ROC-AUC and AP with intervals; precision at a fixed budget of 500 visits \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Related work and gap}
-Prior work has used online reviews to predict food-safety inspection outcomes~\cite{lee,kang}, area and business characteristics to estimate food-safety compliance~\cite{oldroyd}, and inspection text and metadata to classify food-service grades~\cite{sari}. Our study asks a narrower timing question: can four attributes from a paired initial record rank NYC cycle re-inspections by later B/C grade under a chronological split? We evaluate ranking, including precision among the top 500 visits.
+Lee~\cite{lee} predicts Critical flags for 178 outlets from Yelp reviews posted up to 90 days before the visit, without a later-date test. Kang et al.~\cite{kang} identify severe hygiene violations from Seattle Yelp reviews (82.68\% accuracy), but reviews run through inspection day and the split is not temporal. Oldroyd et al.~\cite{oldroyd} predict non-compliance in England and Wales from census and business data on 92,595 outlets, without inspection history. Sari et al.~\cite{sari} classify New York State grades from text of the same visit that assigns them. We predict Grade A versus B/C at an NYC cycle re-inspection from four attributes that do not depend on the visit, with a chronological split and an evaluation at the top 500 visits; none of the four studies we reviewed tests this setting.
 
 \section{Data and cohort}
-The data are the NYC DOHMH Restaurant Inspection Results (dataset 43nn-pn8j), snapshot sha256 \texttt{\seqsplit{3aa2e3c6f648b7382933e2278b43b61b7945d5d29c7430ee7348ed76b717dff2}}, with 294,754 rows. The cohort contains re-inspections whose paired initial inspection scored at least 14, linked by restaurant identifier and date; the link is a candidate pairing, because the data have no cycle identifier. The target is 1 for a B or C grade and 0 for an A; pending or missing grades are dropped. The splits are chronological: 789 training rows before 2024, 3,794 validation rows from 2024, and 8,577 test rows from 2025 onward. A cutoff fixed before final scoring excludes 308 test rows dated from 2026-11-01 onward, leaving 8,269 test rows at a base rate of 0.3304. The snapshot has no grade for 51.0\% of its rows.
+The data are the NYC DOHMH Restaurant Inspection Results (43nn-pn8j), snapshot sha256 \texttt{\seqsplit{3aa2e3c6f648b7382933e2278b43b61b7945d5d29c7430ee7348ed76b717dff2}}, with 294,754 rows. The cohort is re-inspections whose paired initial inspection scored at least 14, linked by restaurant identifier and date; the link is a candidate pairing with no cycle identifier and no maximum gap. The target is 1 for a B or C grade and 0 for an A; pending or missing grades are dropped. The four inputs (borough, cuisine, latitude, longitude) are recorded on the initial inspection row as they appear in the current snapshot. \textbf{Temporal splits.} 789 training rows before 2024, 3,794 validation rows from 2024, and 8,577 test rows from 2025 onward. We set the 2026-11-01 cutoff after seeing that 91.8\% of November--December 2026 visits still carried a pending Z grade; it rests on the grade mix, not on model scores. It drops 308 test rows, leaving 8,269 test rows at a base rate of 0.3304. \textbf{Why training is small.} Few early re-inspections link to a qualifying initial row: the score $\ge$14 rule keeps 35\% of candidate rows before 2024, 78\% in 2024 and 95\% from 2025.
 
 \section{Method}
-The four features are borough, cuisine, latitude, and longitude from the paired initial row. Preprocessing is fitted on training rows only: median imputation and standardisation for the numeric features, and most-frequent imputation with one-hot encoding for the categorical features. Both advanced models are standard nonlinear learners for tabular data and can model interactions such as cuisine by borough. Table~\ref{tab:settings} lists the settings. The main result uses the hand-set column. A separate settings search used pre-2025 rows only: 60 random configurations per model over four expanding temporal folds of a pooled 4,583-row pre-2025 dataset; their validation blocks contained 949, 949, 949, and 947 rows. The search varied $C$ ($10^{-3}$ to $10^{2}$), class weight, learning rate (0.01 to 0.2), leaves (7 to 63), minimum samples (10 to 200), $L_2$ (0 to 10), hidden layers (16 to (128, 64)), initial learning rate ($10^{-4}$ to $10^{-2}$), and batch (64 or 256). The rule took the highest mean fold ROC-AUC and, within one standard error, the simpler configuration. The search did not beat the hand-set logistic, and neither advanced model overtook it.
+Preprocessing is fitted on training rows only: median imputation and scaling for numeric features, most-frequent imputation and one-hot encoding (categories under 10 grouped) for categorical ones. All three models share splits, target, preprocessing, and metrics, so Table~\ref{tab:results} is a consistent comparison. Table~\ref{tab:settings} gives each architecture and its settings; the main result uses the hand-set column. \textbf{Tuning strategy.} A settings search used pre-2025 rows only: 60 random configurations per model over four expanding folds drawn from the 4,583 pre-2025 rows, varying regularisation, class weight, learning rate, leaves, hidden layers, and batch size. The rule took the highest mean fold ROC-AUC, preferring the simpler configuration within one standard error. The search did not beat the hand-set logistic, and the main result uses the hand-set settings, fixed before the final run.
 
 \begin{table}[h]
 \centering
 \footnotesize\setlength{\tabcolsep}{3pt}
-\caption{Model settings. Fold AUC is the mean ROC-AUC over the four pre-2025 folds (hand-set, then search-chosen). In the main run, categories seen fewer than 10 times are grouped.}
+\caption{Architecture and hyperparameters. Fold AUC: mean over four pre-2025 folds (hand-set, then pick).}
 \label{tab:settings}
-\begin{tabular}{@{}p{0.10\textwidth}p{0.30\textwidth}p{0.27\textwidth}p{0.12\textwidth}p{0.14\textwidth}@{}}
+\begin{tabular}{@{}p{0.09\textwidth}p{0.37\textwidth}p{0.34\textwidth}p{0.15\textwidth}@{}}
 \toprule
-model & hand-set (main result) & search-chosen & fold AUC & overfit control \\
+model & hand-set (main result) & pre-2025 search pick & fold AUC \\
 \midrule
-logistic & $C=1$, 2,000 iterations & $C=0.0485$, balanced weights & 0.5765, 0.5730 & $L_2$ penalty \\
-boosting & 200 iterations, rate 0.05, 31 leaves, min 20 per leaf, $L_2$ 1.0 & rate 0.176, 7 leaves, min 62 per leaf, $L_2$ 0.906 & 0.5363, 0.5424 & early stopping, $L_2$ \\
-MLP & 64, 32 units, ReLU, $L_2$ $10^{-3}$, batch 200, rate $10^{-3}$ & 128, 64 units, $L_2$ 0.0088, batch 64, rate 0.0077 & 0.5061, 0.5633 & early stopping, $L_2$ \\
+logistic & $C=1$, 2,000 iterations & $C=0.0485$, balanced weights & 0.5765, 0.5730 \\
+boosting & 200 iterations, rate 0.05, 31 leaves, min 20, $L_2$ 1.0 & rate 0.176, 7 leaves, min 62, $L_2$ 0.906 & 0.5363, 0.5424 \\
+MLP & 64, 32 units, ReLU, $L_2$ $10^{-3}$, batch 200, rate $10^{-3}$ & 128, 64 units, $L_2$ 0.0088, batch 64, rate 0.0077 & 0.5061, 0.5633 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\FloatBarrier
-\begin{samepage}
-Overfitting is controlled by the chronological split, $L_2$ penalties, early stopping (a random 10\% of training rows held out, with a 10-round patience), and keeping the test rows out of tuning. All fits and the search ran on a Colab CPU (no GPU) with seed 20261101; the 789-row training set keeps each fit small. ROC-AUC is the chance that a random B/C visit outranks a random A visit; AP is the mean precision across recall levels; precision@500 is the B/C share of the top 500 ranked visits; precision@5\% is the same share at 413 visits; F2 weights recall twice as heavily as precision; lift is precision divided by the base rate. The 95\% intervals for ROC-AUC and AP use 1,000 restaurant-clustered bootstraps.
-\end{samepage}
+\textbf{Overfitting controls and compute.} The controls against overfitting are the chronological split, $L_2$ penalties, early stopping (10\% of the training rows held out at random, patience 10), and keeping the test rows out of tuning. All fits and the search ran on a Colab CPU (no GPU) with seed 20261101; the search took about 136 s. ROC-AUC is the chance that a random B/C visit outranks a random A visit; precision@500 is the B/C share of the top 500 ranked visits; lift is that share over the base rate. Intervals use 1,000 restaurant-clustered bootstraps.
 
 \section{Experiments and results}
-All three models use the same splits, target, preprocessing, and metrics; the 2025+ set was scored more than once during development, and Table~\ref{tab:results} reports one fixed final run.
+Table~\ref{tab:results} reports one fixed final run. The 2025+ rows are a retrospective window, not held out: scored at least 22 times in development, though thresholds and settings came from training and validation data only (only the end cutoff used its grade mix).
 
 \begin{table}[h]
 \centering
 \footnotesize
-\caption{Test results on the 8,269 scored visits (base rate 0.3304). Only ROC-AUC and AP have intervals.}
+\caption{Test results on the 8,269 scored visits (base rate 0.3304). Only ROC-AUC and AP have intervals here.}
 \label{tab:results}
 \begin{tabular}{lccc}
 \toprule
@@ -109,14 +101,18 @@ MLP (64, 32) & 0.5223 [0.5079, 0.5365] & 0.3502 [0.3349, 0.3660] & 0.3700 (1.12$
 \end{tabular}
 \end{table}
 
-The baseline is slightly above chance: its ROC-AUC is 0.5677 and the interval clears 0.5. At 500 slots it reaches 0.3480 against the 0.3304 base rate (1.05$\times$). Precision@500 has no interval; the reading is based on the point estimate. Neither advanced model beats the baseline on ROC-AUC (0.5149 and 0.5223) or AP (0.3451 and 0.3502), though both score higher at 500 slots (0.3760 and 0.3700). At their validation-selected thresholds both flag 100\% of visits (the baseline 99.7\%). The fit check shows gradient boosting at 0.7668 on training rows and 0.5031 on validation rows; the baseline reaches 0.6173 and 0.5626, and the MLP 0.5144 and 0.5160.
+The baseline's ROC-AUC interval clears 0.5; boosting's touches it. At 500 slots the baseline reaches 0.3480 against the 0.3304 base rate, about nine visits above chance. Both advanced models score higher at 500 slots (0.3760 and 0.3700) but lower on ROC-AUC (0.5149, 0.5223) and AP (0.3451, 0.3502). At validation-selected thresholds all models flag 99.7 to 100\% of visits. The fit check (train versus validation ROC-AUC) shows gradient boosting at 0.7668 versus 0.5031, which is overfitting; the baseline at 0.6173 versus 0.5626; and the MLP at 0.5144 versus 0.5160, near chance on both, so it learned little.
+
+\textbf{Post-hoc checks.} Computed afterwards on the stored predictions of that final run (no new test look; notebook 03c). In a restaurant-clustered paired bootstrap, boosting minus logistic is $-0.0528$ [$-0.0696$, $-0.0371$] on ROC-AUC and $-0.0246$ [$-0.0396$, $-0.0093$] on AP; MLP minus logistic is $-0.0454$ [$-0.0622$, $-0.0279$] and $-0.0195$ [$-0.0350$, $-0.0056$]. The paired AP differences exclude zero on their own, which is what supports saying logistic led on AP. The precision@500 differences, $+0.0280$ [$-0.0400$, $0.0900$] and $+0.0220$ [$-0.0420$, $0.0800$], include zero, and the main run reported no precision@500 interval; this bootstrap gives the baseline 0.3059 to 0.3920, which includes the base rate.
+
+\emph{Calibration.} Brier scores (lower is better) are 0.2193 for logistic, 0.2223 for boosting and 0.2256 for the MLP, against 0.2212 for a constant base-rate guess, so only the baseline beats it, barely. The MLP's mean prediction is 0.3943 against 0.3304 observed. \emph{Borough.} The logistic top 500 sends 47.8\% of flags to Queens (26.6\% of test visits) and 20.2\% to Manhattan (35.5\%). \emph{Drift.} The monthly B/C rate runs from 0.1927 (October 2026) to 0.4737 (June 2025). \emph{Larger training set.} Because training is small, we refitted all three models on all 4,583 pre-2025 rows and scored the test rows twice more, post-hoc (notebook 03d). With hand-set settings, logistic reached ROC-AUC 0.6001 [0.5868, 0.6140], boosting 0.5821 and the MLP 0.5891; with the search-picked settings, 0.6007, 0.5806 and 0.5877. Logistic still led (paired intervals exclude zero in the first refit). The refit adds more and more recent data together, so the two effects cannot be separated; it suggests the small training set explains part of the weak result, but it is post-hoc, not our headline.
 
 \section{Discussion and limitations}
-\textbf{Negative results.} Neither advanced model beats the baseline on ROC-AUC or AP. Gradient boosting overfits (0.7668 on training rows, 0.5031 on validation rows). The settings search did not rescue the advanced models: the tuned MLP gained 0.057 fold AUC but still trailed the logistic baseline, and tuning left the logistic slightly lower (0.5730 against 0.5765). The validation-selected thresholds flag 99.7 to 100\% of visits. The gain at 500 visits is nine visits above chance for the baseline (about 174 against 165) and has no interval. 
-The test window is retrospective and heavily reused, so only a later snapshot can confirm the ranking. The initial-to-re-inspection link is a candidate pairing with no cycle identifier, and the attributes are current as recorded rather than point-in-time. The 789-row training split is small. A post-hoc refit on the pooled 4,583 pre-2025 rows kept logistic ahead on ROC-AUC and narrowed its gap to GB and MLP; it was one of two exploratory looks at the same reused test set. Fairness and calibration were not reported for this final cohort, and the validation-selected thresholds flag almost every visit, so the report focuses on ranking; these results do not support deployment or a prospective claim.
+\textbf{Negative results.} Neither advanced model beats the baseline on ROC-AUC or AP (paired intervals exclude zero). Gradient boosting overfits; the MLP learned little. The settings search did not rescue them: the tuned MLP gained 0.057 fold AUC but still trailed the logistic baseline (0.5633 against 0.5730). The thresholds flag almost every visit, and the baseline's gain at 500 visits (about 174 against 165) is not distinguishable from the base rate. Only a later snapshot can confirm the ranking. The pairing is a candidate link, the attributes are current as recorded rather than point-in-time, and the 789-row training split is small. The results do not support deployment.
 
-\section{Conclusion and future work}
-The baseline ranks re-inspections only slightly above chance. Gradient boosting and the MLP score higher at 500 slots but lower on ROC-AUC and AP, so neither is preferred. The top-500 point estimate shows a small increase; its uncertainty was not estimated. Future work should score a later snapshot once, report uncertainty and subgroup performance for this cohort, fix a tie-break for precision@5\%, add calibration, and use attributes dated before the initial score.
+\textbf{Conclusion and future work.} The baseline ranks only slightly above chance. The advanced models score higher at 500 slots, but those differences include zero and both are lower on ROC-AUC and AP, so neither is preferred. Next: score a later snapshot once, add a cuisine fairness analysis, and use attributes dated before the initial score.
+
+\textbf{Reproducibility.} Notebooks (prefix \texttt{CS667\_Rafiul\_Haider\_Shadman\_Rahman\_}): 00 midterm reproduction, 01 and 01b exploration, 02 research, 03 final model, 03b settings search, 03c post-hoc check, 03d larger training, 04 score and month. The repository \texttt{data/} folder holds stored predictions and search results.
 
 {\scriptsize
 \begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}

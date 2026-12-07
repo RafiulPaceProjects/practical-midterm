@@ -1,0 +1,80 @@
+value,n,bc_rate
+American,723,0.3015
+Chinese,405,0.4025
+Pizza,305,0.3213
+Coffee/Tea,304,0.2467
+Latin American,251,0.4263
+Bakery Products/Desserts,220,0.3545
+Caribbean,202,0.4109
+Mexican,202,0.3416
+Italian,153,0.2484
+Japanese,131,0.3664
+Chicken,119,0.2689
+Sandwiches,100,0.42
+Donuts,99,0.1111
+Spanish,93,0.3871
+Hamburgers,89,0.1685
+"Juice, Smoothies, Fruit Salads",83,0.3133
+Asian/Asian Fusion,70,0.5429
+Indian,64,0.5469
+Thai,63,0.4286
+Tex-Mex,61,0.1967
+Jewish/Kosher,59,0.3051
+Bagels/Pretzels,55,0.2545
+Korean,54,0.3889
+Frozen Desserts,51,0.1373
+French,46,0.2174
+Irish,43,0.2558
+Mediterranean,40,0.325
+Middle Eastern,32,0.1875
+Seafood,31,0.3548
+Greek,30,0.4333
+Eastern European,27,0.2963
+Southeast Asian,25,0.52
+New American,24,0.25
+Sandwiches/Salads/Mixed Buffet,22,0.1818
+African,20,0.7
+Steakhouse,20,0.2
+Salads,20,0.2
+Bangladeshi,19,0.6316
+Filipino,15,0.6
+Peruvian,15,0.5333
+Turkish,14,0.0714
+Australian,13,0.5385
+Vegetarian,12,0.25
+Pakistani,11,0.4545
+Chinese/Japanese,10,0.5
+Vegan,9,0.5556
+Russian,9,0.3333
+Fusion,9,0.6667
+Soul Food,9,0.5556
+Continental,8,0.25
+Barbecue,7,0.2857
+Bottled Beverages,7,0.2857
+Polish,6,0.5
+Afghan,5,0.2
+Brazilian,5,0.4
+Pancakes/Waffles,5,0.2
+German,5,0.6
+Soups/Salads/Sandwiches,5,0.4
+Chinese/Cuban,5,0.4
+Hotdogs/Pretzels,4,0.25
+Hawaiian,4,0.25
+Cajun,3,0.0
+Tapas,3,0.0
+Ethiopian,3,0.0
+Hotdogs,3,0.3333
+Portuguese,3,0.3333
+New French,3,0.3333
+Creole,3,1.0
+Scandinavian,2,0.5
+Soups,2,0.5
+English,2,0.0
+Egyptian,2,0.5
+Armenian,1,0.0
+Californian,1,0.0
+Creole/Cajun,1,0.0
+Indonesian,1,1.0
+Other,1,0.0
+Moroccan,1,0.0
+Southwestern,1,0.0

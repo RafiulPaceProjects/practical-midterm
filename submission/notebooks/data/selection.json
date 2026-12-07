@@ -1,0 +1,66 @@
+{
+ "logistic": {
+  "best_id": 41,
+  "best_mean_auc": 0.5767298654584779,
+  "se": 0.004507424102322662,
+  "n_within_1se": 25,
+  "chosen_id": 17,
+  "chosen_cfg": {
+   "C": 0.0485236776650067,
+   "class_weight": "balanced",
+   "min_freq": 10
+  },
+  "chosen_mean_auc": 0.5730235164907165,
+  "chosen_std_auc": 0.011082842351413663,
+  "chosen_mean_ap": 0.391987073164236,
+  "chosen_mean_p500": 0.3835,
+  "chosen_mean_p5": 0.425531914893617,
+  "chosen_mean_train_auc": 0.6146549706992487,
+  "hand_mean_auc": 0.5764726290955919
+ },
+ "gradient_boosting": {
+  "best_id": 44,
+  "best_mean_auc": 0.5510616987132425,
+  "se": 0.01182890092209343,
+  "n_within_1se": 12,
+  "chosen_id": 57,
+  "chosen_cfg": {
+   "learning_rate": 0.17602949113429708,
+   "max_leaf_nodes": 7,
+   "min_samples_leaf": 62,
+   "l2_regularization": 0.9059673802281143,
+   "min_freq": 20
+  },
+  "chosen_mean_auc": 0.5424300150837879,
+  "chosen_std_auc": 0.014351568191667408,
+  "chosen_mean_ap": 0.3686107694299359,
+  "chosen_mean_p500": 0.369,
+  "chosen_mean_p5": 0.3457446808510638,
+  "chosen_mean_train_auc": 0.6485309899268664,
+  "hand_mean_auc": 0.5362644961199535
+ },
+ "mlp": {
+  "best_id": 46,
+  "best_mean_auc": 0.5647229492612792,
+  "se": 0.00643842526956315,
+  "n_within_1se": 2,
+  "chosen_id": 47,
+  "chosen_cfg": {
+   "hidden_layer_sizes": [
+    128,
+    64
+   ],
+   "alpha": 0.00877082764331182,
+   "learning_rate_init": 0.007678279411739439,
+   "batch_size": 64,
+   "min_freq": 10
+  },
+  "chosen_mean_auc": 0.5633333517576202,
+  "chosen_std_auc": 0.010679520433491243,
+  "chosen_mean_ap": 0.3865250271747126,
+  "chosen_mean_p500": 0.3735,
+  "chosen_mean_p5": 0.4148936170212766,
+  "chosen_mean_train_auc": 0.6585226965167437,
+  "hand_mean_auc": 0.5060652603691573
+ }
+}

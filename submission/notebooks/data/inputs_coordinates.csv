@@ -1,0 +1,3 @@
+input,dtype,n_missing,n_nonfinite,min,max,n_out_of_NYC_bounds,n_zero_zero_pairs
+latitude,float64,12,12,0.0,40.9098230115,43,43
+longitude,float64,12,12,-74.248502145593,0.0,43,43
