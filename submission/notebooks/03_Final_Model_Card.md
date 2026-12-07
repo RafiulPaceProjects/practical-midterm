@@ -59,6 +59,14 @@ After the main result we refitted each model on all 4,583 pre-2025 rows (more da
 
 All three models improved on the same test rows compared with the main run, and logistic regression still led. We cannot separate the effect of more data from the effect of more recent data, so we do not claim that more data alone explains the gain. These are post-hoc experiments and do not replace the table above.
 
+## Fit improvements on pre-2025 development folds
+
+Tuning reduced boosting's mean train–validation ROC-AUC gap from 0.2326 to 0.1061 and improved mean validation ROC-AUC from 0.5363 to 0.5424. The tuned MLP improved from 0.5061 to 0.5633, with a higher training score and a train–validation gap. Hand-set logistic led at 0.5765 across the same four folds.
+
+## First feature extension (notebook 04)
+
+Adding the paired initial score and month to logistic regression (C=0.5) raised precision at 500 from 42.8% to 49.0% on the same 3,435 out-of-fold visits across three expanding pre-2025 splits. The paired gain was 6.2 percentage points (restaurant-clustered 95% interval 2.2 to 10.0). ROC-AUC increased from 0.5786 to 0.6028. This supplementary analysis evaluated pre-2025 visits only. A fresh evaluation needs the original score as recorded at decision time and a later cohort with mature grades.
+
 ## Limitations
 
 - All three models are close to chance on test ROC-AUC (0.51 to 0.57 in the headline run). Borough, cuisine and location carry little information about re-inspection outcomes.
