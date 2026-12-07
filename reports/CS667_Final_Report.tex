@@ -1,0 +1,87 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[top=1in,bottom=0.8in,left=0.8in,right=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{seqsplit}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{0.8ex plus .2ex minus .1ex}{0.4ex}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Ranking NYC Restaurant Re-inspection Outcomes from Four Initial-Record Attributes},pdfauthor={Rafiul Haider, Shadman Rahman}}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{1pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{3pt}
+\raggedbottom
+\title{\large\bfseries Ranking NYC Restaurant Re-inspection Outcomes from Four Initial-Record Attributes:\\ A Reproduced Baseline and Two Advanced Models}
+\author{\small Rafiul Haider \quad Shadman Rahman \quad Pace University \\ \small Advisor: Dr.\ Krishna Bathula \quad CS667 Final Project Report \quad December 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+New York City must decide which restaurant re-inspections to complete first. We compare a reproduced logistic baseline with gradient boosting and a multilayer perceptron on four initial-record attributes, using a chronological split. The 2025+ test rows were scored more than once during development; the reported numbers come from one fixed final run. On 8,269 retrospective test visits the baseline ranks B/C visits (grades below A) slightly above chance (ROC-AUC 0.5677) and raises the top-500 share from 33.0\% to 34.8\% in point estimate (1.05$\times$; no interval, so no clear lift is claimed); neither advanced model beats it on ROC-AUC or average precision. The gain is small, so the study reports a negative result for the two advanced models.
+\end{abstract}
+
+\section{Introduction and the midterm baseline}
+An initial NYC cycle inspection that scores 14 or more points requires a graded re-inspection. The question is which re-inspections are most likely to receive a B or C grade.
+
+The midterm baseline, a logistic regression on eleven inputs, reached ROC-AUC 0.582 and average precision (AP) 0.378 at a validation-selected threshold of 0.07, with 100\% recall and 31.8\% precision against a 0.318 base rate. The ranking was above chance but too weak for triage: six inputs describe the re-inspection visit itself and are unknown when the list is drawn, and its F2 threshold marks almost every visit. We dropped the six visit-tied inputs, kept four initial-record attributes, and asked whether gradient boosting or a multilayer perceptron ranks B/C re-inspections better than logistic regression on identical partitions at 500 visits.
+
+\section{Related work and gap}
+Lee~\cite{lee} predicts whether an outlet's latest inspection is flagged Critical from Yelp reviews posted up to 90 days before the visit (178 outlets), without a later-date test. Kang et al.~\cite{kang} identify severe hygiene violations from Seattle Yelp reviews with an L1-SVM (82.68\% accuracy on balanced instances over about 13,000 inspections), but reviews run through inspection day and the split is neither temporal nor restaurant-disjoint. Oldroyd et al.~\cite{oldroyd} predict non-compliance in England and Wales from census and business data on 92,595 outlets, without inspection history. Sari et al.~\cite{sari} classify A/B/C grades in New York State food service establishments from deficiency text and metadata, but the text comes from the same visit that assigns the grade. Our question differs: we predict Grade A versus B/C at an NYC cycle re-inspection from four attributes that exist before the visit, with a chronological split and an evaluation at the top 500 visits. None of the four studies tests this setting.
+
+\section{Data and cohort}
+The data are the NYC DOHMH Restaurant Inspection Results (dataset 43nn-pn8j), snapshot sha256 \texttt{\seqsplit{3aa2e3c6f648b7382933e2278b43b61b7945d5d29c7430ee7348ed76b717dff2}}, with 294,754 rows. The cohort contains re-inspections whose paired initial inspection scored at least 14, linked by restaurant identifier and date; the link is a candidate pairing, because the data have no cycle identifier. The target is 1 for a B or C grade and 0 for an A; pending or missing grades are dropped. The splits are chronological: 789 training rows before 2024, 3,794 validation rows from 2024, and 8,577 test rows from 2025 onward. A cutoff fixed before scoring drops the 308 test rows dated from 2026-11-01, leaving 8,269 test rows at a base rate of 0.3304. The snapshot has no grade for 51.0\% of its rows.
+
+\section{Method}
+The four features are borough, cuisine, latitude, and longitude from the paired initial row. Preprocessing is fitted on training rows only: median imputation and standardisation for the numeric features, and most-frequent imputation with one-hot encoding for the categorical features. The logistic baseline uses $C=1$ and up to 2,000 iterations; gradient boosting 200 iterations, learning rate 0.05, 31 leaves, at least 20 samples per leaf, $L_2$ 1.0, and early stopping; the MLP 64 and 32 units, ReLU, $L_2$ $10^{-3}$, batch 200, and early stopping.
+
+The main result uses hand-set settings. A separate settings search on pre-2025 rows only drew 60 random configurations per model across four expanding folds of 4,583 rows, varying $C$ ($10^{-3}$ to $10^{2}$), learning rate (0.01 to 0.2), leaves (7 to 63), minimum samples (10 to 200), $L_2$ (0 to 10), hidden layers (16 to (128, 64)), initial learning rate ($10^{-4}$ to $10^{-2}$), and batch (64 or 256). The selection rule took the highest mean fold ROC-AUC and, within one standard error, the simpler configuration: logistic $C=0.0485$, gradient boosting 0.176 learning rate with seven leaves and $L_2$ 0.906, and MLP (128, 64) units with $L_2$ 0.0088 and learning rate 0.0077. On the pre-2025 folds these reached 0.5730, 0.5424, and 0.5633 against 0.5765, 0.5363, and 0.5061 for the hand-set models; neither advanced model beat the hand-set logistic.
+
+The chronological split and early stopping control overfitting, and the test rows were not used for tuning. Models used a CPU runtime with seed 20261101. ROC-AUC is the chance that a random B/C visit outranks a random A visit; AP is the mean precision across recall levels; precision@500 is the B/C share of the top 500 ranked visits; precision@5\% is the same share at 413 visits; F2 weights recall twice as heavily as precision; lift is precision divided by the base rate. The 95\% intervals for ROC-AUC and AP use 1,000 restaurant-clustered bootstraps.
+
+\section{Experiments and results}
+All three models use the same splits, target, preprocessing, and metrics; the 2025+ set was scored more than once during development, and Table~\ref{tab:results} reports one fixed final run.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Test results on the 8,269 scored visits (base rate 0.3304). Only ROC-AUC and AP have intervals.}
+\label{tab:results}
+\begin{tabular}{lccc}
+\toprule
+model & ROC-AUC [95\% CI] & AP [95\% CI] & precision@500 (lift) \\
+\midrule
+logistic (baseline) & 0.5677 [0.5536, 0.5815] & 0.3697 [0.3541, 0.3870] & 0.3480 (1.05$\times$) \\
+gradient boosting & 0.5149 [0.4998, 0.5284] & 0.3451 [0.3290, 0.3634] & 0.3760 (1.14$\times$) \\
+MLP (64, 32) & 0.5223 [0.5079, 0.5365] & 0.3502 [0.3349, 0.3660] & 0.3700 (1.12$\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The baseline is slightly above chance: its ROC-AUC is 0.5677 and the interval clears 0.5. At 500 slots it reaches 0.3480 against the 0.3304 base rate (1.05$\times$). Precision@500 has no interval; the reading is based on the point estimate. Neither advanced model beats the baseline on ROC-AUC (0.5149 and 0.5223) or AP (0.3451 and 0.3502), though both score higher at 500 slots (0.3760 and 0.3700). At their validation-selected thresholds both flag 100\% of visits (the baseline 99.7\%). The fit check shows gradient boosting at 0.7668 on training rows and 0.5031 on validation rows; the baseline reaches 0.6173 and 0.5626, and the MLP 0.5144 and 0.5160.
+
+\section{Discussion and limitations}
+The test window is retrospective and heavily reused, so only a later snapshot can confirm the ranking. The initial-to-re-inspection link is a candidate pairing with no cycle identifier, and the attributes are current as recorded rather than point-in-time. The 789-row training split is small. Fairness and calibration were not measured, and the validation-selected thresholds flag almost every visit, so only the ranking is usable; the results do not support deployment or a prospective claim. Re-run on the current snapshot, the midterm baseline reproduces at ROC-AUC 0.5789 and AP 0.3723 at a validation-selected threshold of 0.08 on its own 9,015-visit cohort (base rate 0.3130) and is not comparable to the 8,269-row cohort above.
+
+\section{Conclusion and future work}
+The baseline ranks re-inspections only slightly above chance. Gradient boosting and the MLP score higher at 500 slots but lower on ROC-AUC and AP, so neither is preferred. The result is a small gain if only a fixed number of visits can be made, and future work should score a later snapshot once, fix a tie-break for precision@5\%, run a fairness analysis by borough and cuisine, add calibration, and use attributes dated before the initial score.
+
+{\scriptsize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{lee} C.~K.~H. Lee, ``Predicting food safety violations via social media to improve public health surveillance,'' in \emph{Proc. ECSM}, 10(1), 2023, pp.~109--116, doi:10.34190/ecsm.10.1.1009.
+\bibitem{kang} J.~S. Kang, P.~Kuznetsova, M.~Luca, and Y.~Choi, ``Where not to eat? Improving public policy by predicting hygiene inspections using online reviews,'' in \emph{Proc. EMNLP}, 2013, pp.~1443--1448.
+\bibitem{oldroyd} R.~A. Oldroyd, M.~A. Morris, and M.~Birkin, ``Predicting food safety compliance for informed food outlet inspections: A machine learning approach,'' \emph{Int. J. Environ. Res. Public Health}, 18(23), 12635, 2021, doi:10.3390/ijerph182312635.
+\bibitem{sari} O.~F. Sari, M.~Bader-El-Den, and V.~Ince, ``Explainable transformer-based modelling for pathogen-oriented food safety inspection grade prediction using New York State open data,'' \emph{Foods}, 15(2), 223, 2026, doi:10.3390/foods15020223.
+\end{thebibliography}
+}
+
+\noindent\textbf{AI assistance:} AI tools were used to help with coding, analysis, drafting and figures.
+
+\end{document}
