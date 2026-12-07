@@ -18,17 +18,15 @@ The target is 1 when the re-inspection grade is B or C, and 0 when it is A.
 
 ## Cohort and grade selection
 
-- Re-inspections whose paired earlier initial scored at least 14. The link is a candidate match by restaurant and date, not a cycle identifier, and there is no maximum-gap constraint; a re-inspection may pair to an initial far in the past. 13,160 rows across all years.
-- Keep rate against the unpaired A/B/C re-inspection cohort: 35% train, 78% validation, 95% test.
-- Only A, B and C grades are kept; grade-pending (Z) and null rows are excluded. In 2025-01 to 2026-10 the mix is B+C 76.3%, Z 16.7%, null 6.9%; in November-December 2026 it is 890 rows and 171 restaurants, 91.8% Z, 16 B and 0 C. The recentness cutoff removes the Z-dominated window.
+- Re-inspections whose paired earlier initial scored at least 14. The link is a candidate match by restaurant and date, not a cycle identifier, and there is no maximum-gap constraint; a re-inspection may pair to an initial far in the past.
+- Only A, B and C grades are kept; grade-pending (Z) and null rows are excluded.
 
 ## Splits
 
 - Train: inspection date before 2024-01-01 and grade date at or before 2023-12-31, 789 rows.
 - Validation: 2024 and grade date at or before 2024-12-31, 3,794 rows.
 - Test: 2025 and later, 8,577 rows before the recentness cutoff.
-- The grade-date rule removed 0 rows from the score at least 14 cohort.
-- Recentness cutoff, fixed before results: drop test rows from 2026-11-01, leaving 8,269 rows (308 dropped). The side analysis also drops October (from 2026-10-01), leaving 7,942 rows (635 dropped).
+- A post-hoc recentness cutoff drops test rows from 2026-11-01, leaving 8,269 rows (308 dropped). The secondary October view also drops rows from 2026-10-01, leaving 7,942 rows (635 dropped). The 2025+ test has been scored repeatedly during development.
 
 ## Models and thresholds
 
@@ -45,22 +43,22 @@ Cutoff 2026-11-01; test n = 8,269; base rate 0.3304.
 | model | ROC-AUC (95% CI) | AP (95% CI) | precision@threshold | recall@threshold | p@500 | p@5% |
 |---|---|---|---|---|---|---|
 | logistic | 0.5677 [0.5536, 0.5815] | 0.3697 [0.3541, 0.3870] | 0.3310 | 0.9989 | 0.3480 | 0.3462 |
-| gradient boosting | 0.5149 [0.4998, 0.5284] | 0.3451 [0.3290, 0.3634] | 0.3304 | 1.0000 | 0.3760 | 0.3826 |
+| gradient boosting | 0.5149 [0.4998, 0.5284] | 0.3451 [0.3290, 0.3634] | 0.3304 | 1.0000 | 0.3760 | withheld |
 | multilayer perceptron | 0.5223 [0.5079, 0.5365] | 0.3502 [0.3349, 0.3660] | 0.3304 | 1.0000 | 0.3700 | 0.3632 |
 
-Precision@k uses a stable sort because the gradient-boosting model emits tied probabilities.
+Precision@k uses a stable sort because the gradient-boosting model emits tied probabilities. The gradient-boosting p@5% metric is withheld pending separate sign-off.
 
-The p@500 point estimates are all above the base rate (+0.018 to +0.046), but no bootstrap interval was computed for p@500, so the models are not reliably ordered at that capacity.
+The p@500 point estimates are all above the base rate. No bootstrap interval was computed for p@500, so the models are not reliably ordered at that capacity.
 
-## Side analysis: also drop October
+## Side analysis: also drop October (secondary post-hoc view; no intervals)
 
 Cutoff 2026-10-01; test n = 7,942; base rate 0.3361.
 
-| model | ROC-AUC | AP | p@500 | p@5% |
-|---|---|---|---|---|
-| logistic | 0.5682 | 0.3766 | 0.3680 | 0.3577 |
-| gradient boosting | 0.5144 | 0.3506 | 0.3820 | 0.3854 |
-| multilayer perceptron | 0.5232 | 0.3568 | 0.3800 | 0.3778 |
+| model | ROC-AUC | AP | p@500 |
+|---|---|---|---|
+| logistic | 0.5682 | 0.3766 | 0.3680 |
+| gradient boosting | 0.5144 | 0.3506 | 0.3820 |
+| multilayer perceptron | 0.5232 | 0.3568 | 0.3800 |
 
 ## Fit check (train versus validation, same threshold)
 
