@@ -79,5 +79,3 @@ Adding the paired initial score and month to logistic regression (C=0.5) raised 
 ## Ethics and fairness
 
 Fairness across boroughs and cuisines, and calibration, were **not measured at training time** and are not part of the headline run. Post-hoc diagnostics for both are in notebook 03c; they were not part of the original plan. Because inspection outcomes affect small businesses, any real use would need those checks first, a point-in-time version of the inputs, and human review of every flagged restaurant.
-
-AI assistance: AI tools were used to help with coding, analysis, drafting and figures.
